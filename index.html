@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FitPulse - Your personal fitness tracker for diet plans, workout plans, calorie tracking, BMI reports, and progress monitoring.">
+    <title>FitPulse — Fitness Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">💪</span>
+                <span class="logo-text">FitPulse</span>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-link active" data-page="dashboard" id="nav-dashboard">
+                <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="diet" id="nav-diet">
+                <span class="nav-icon">🥗</span><span class="nav-label">Diet Plans</span>
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="workout" id="nav-workout">
+                <span class="nav-icon">🏋️</span><span class="nav-label">Workout Plans</span>
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="calories" id="nav-calories">
+                <span class="nav-icon">🔥</span><span class="nav-label">Calories</span>
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="bmi" id="nav-bmi">
+                <span class="nav-icon">⚖️</span><span class="nav-label">BMI Report</span>
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="progress" id="nav-progress">
+                <span class="nav-icon">📈</span><span class="nav-label">Progress</span>
+            </a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <p class="version">v1.0 — SQL Powered</p>
+        </div>
+    </nav>
+
+    <!-- Mobile menu toggle -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+
+        <!-- ==================== DASHBOARD ==================== -->
+        <section class="page active" id="page-dashboard">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+                <p class="page-subtitle">Your fitness overview at a glance</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card stat-gradient-1">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="dash-calories-today">0</span>
+                        <span class="stat-label">Calories Today</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-gradient-2">
+                    <div class="stat-icon">🥗</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="dash-diet-count">0</span>
+                        <span class="stat-label">Diet Plans</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-gradient-3">
+                    <div class="stat-icon">🏋️</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="dash-workout-count">0</span>
+                        <span class="stat-label">Workout Plans</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-gradient-4">
+                    <div class="stat-icon">⚖️</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="dash-bmi-latest">—</span>
+                        <span class="stat-label">Latest BMI</span>
+                    </div>
+                </div>
+            </div>
+            <div class="dashboard-charts">
+                <div class="chart-card">
+                    <h3>Calorie Intake (Last 7 Days)</h3>
+                    <canvas id="dashCalorieChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Weight Trend</h3>
+                    <canvas id="dashWeightChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== DIET PLANS ==================== -->
+        <section class="page" id="page-diet">
+            <div class="page-header">
+                <h1>Diet Plans</h1>
+                <p class="page-subtitle">Create and manage your meal plans</p>
+            </div>
+            <div class="form-card">
+                <h2 class="form-title">Create New Diet Plan</h2>
+                <form id="dietForm" autocomplete="off">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dietName">Plan Name</label>
+                            <input type="text" id="dietName" placeholder="e.g. High Protein Plan" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dietGoal">Goal</label>
+                            <select id="dietGoal" required>
+                                <option value="">Select goal</option>
+                                <option value="Weight Loss">Weight Loss</option>
+                                <option value="Muscle Gain">Muscle Gain</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Bulking">Bulking</option>
+                                <option value="Cutting">Cutting</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dietCalories">Target Calories/Day</label>
+                            <input type="number" id="dietCalories" placeholder="e.g. 2000" min="500" max="10000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dietProtein">Protein (g)</label>
+                            <input type="number" id="dietProtein" placeholder="e.g. 150" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="dietCarbs">Carbs (g)</label>
+                            <input type="number" id="dietCarbs" placeholder="e.g. 200" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="dietFats">Fats (g)</label>
+                            <input type="number" id="dietFats" placeholder="e.g. 60" min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="dietMeals">Meals (describe your meals)</label>
+                        <textarea id="dietMeals" rows="3" placeholder="Breakfast: Oats with fruits&#10;Lunch: Grilled chicken with rice&#10;Dinner: Salmon with vegetables"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="dietSubmitBtn">
+                        <span class="btn-icon">➕</span> Create Plan
+                    </button>
+                </form>
+            </div>
+            <div class="list-section">
+                <h2 class="section-title">Your Diet Plans</h2>
+                <div class="cards-grid" id="dietPlansList">
+                    <div class="empty-state">
+                        <span class="empty-icon">🥗</span>
+                        <p>No diet plans yet. Create your first one above!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== WORKOUT PLANS ==================== -->
+        <section class="page" id="page-workout">
+            <div class="page-header">
+                <h1>Workout Plans</h1>
+                <p class="page-subtitle">Build and track your exercise routines</p>
+            </div>
+            <div class="form-card">
+                <h2 class="form-title">Create New Workout Plan</h2>
+                <form id="workoutForm" autocomplete="off">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="workoutName">Plan Name</label>
+                            <input type="text" id="workoutName" placeholder="e.g. Push Day" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="workoutType">Type</label>
+                            <select id="workoutType" required>
+                                <option value="">Select type</option>
+                                <option value="Strength">Strength</option>
+                                <option value="Cardio">Cardio</option>
+                                <option value="HIIT">HIIT</option>
+                                <option value="Yoga">Yoga</option>
+                                <option value="Flexibility">Flexibility</option>
+                                <option value="CrossFit">CrossFit</option>
+                                <option value="Calisthenics">Calisthenics</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="workoutDuration">Duration (min)</label>
+                            <input type="number" id="workoutDuration" placeholder="e.g. 45" min="5" max="300" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="workoutDifficulty">Difficulty</label>
+                            <select id="workoutDifficulty" required>
+                                <option value="">Select difficulty</option>
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="workoutExercises">Exercises</label>
+                        <textarea id="workoutExercises" rows="4" placeholder="Bench Press: 4x12&#10;Incline Dumbbell Press: 3x10&#10;Cable Flyes: 3x15&#10;Tricep Pushdowns: 3x12"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="workoutSubmitBtn">
+                        <span class="btn-icon">➕</span> Create Plan
+                    </button>
+                </form>
+            </div>
+            <div class="list-section">
+                <h2 class="section-title">Your Workout Plans</h2>
+                <div class="cards-grid" id="workoutPlansList">
+                    <div class="empty-state">
+                        <span class="empty-icon">🏋️</span>
+                        <p>No workout plans yet. Create your first one above!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CALORIES TRACKER ==================== -->
+        <section class="page" id="page-calories">
+            <div class="page-header">
+                <h1>Calorie Tracker</h1>
+                <p class="page-subtitle">Log your meals and monitor daily intake</p>
+            </div>
+            <div class="form-card">
+                <h2 class="form-title">Log Food Entry</h2>
+                <form id="calorieForm" autocomplete="off">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="calDate">Date</label>
+                            <input type="date" id="calDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="calMealType">Meal</label>
+                            <select id="calMealType" required>
+                                <option value="">Select meal</option>
+                                <option value="Breakfast">Breakfast</option>
+                                <option value="Lunch">Lunch</option>
+                                <option value="Dinner">Dinner</option>
+                                <option value="Snack">Snack</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="calFoodName">Food Name</label>
+                            <input type="text" id="calFoodName" placeholder="e.g. Grilled Chicken" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="calAmount">Calories</label>
+                            <input type="number" id="calAmount" placeholder="e.g. 350" min="1" max="10000" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="calProtein">Protein (g)</label>
+                            <input type="number" id="calProtein" placeholder="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="calCarbs">Carbs (g)</label>
+                            <input type="number" id="calCarbs" placeholder="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="calFat">Fat (g)</label>
+                            <input type="number" id="calFat" placeholder="0" min="0">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="calorieSubmitBtn">
+                        <span class="btn-icon">🔥</span> Log Entry
+                    </button>
+                </form>
+            </div>
+            <div class="calorie-summary">
+                <div class="summary-card">
+                    <h3>Today's Summary</h3>
+                    <div class="summary-stats">
+                        <div class="summary-item">
+                            <span class="summary-value" id="cal-today-total">0</span>
+                            <span class="summary-label">Calories</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-value" id="cal-today-protein">0g</span>
+                            <span class="summary-label">Protein</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-value" id="cal-today-carbs">0g</span>
+                            <span class="summary-label">Carbs</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-value" id="cal-today-fat">0g</span>
+                            <span class="summary-label">Fat</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="list-section">
+                <h2 class="section-title">Food Log</h2>
+                <div class="table-wrapper">
+                    <table class="data-table" id="calorieTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Meal</th>
+                                <th>Food</th>
+                                <th>Calories</th>
+                                <th>Protein</th>
+                                <th>Carbs</th>
+                                <th>Fat</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calorieTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== BMI REPORT ==================== -->
+        <section class="page" id="page-bmi">
+            <div class="page-header">
+                <h1>BMI Report</h1>
+                <p class="page-subtitle">Calculate and track your Body Mass Index</p>
+            </div>
+            <div class="bmi-layout">
+                <div class="form-card">
+                    <h2 class="form-title">BMI Calculator</h2>
+                    <form id="bmiForm" autocomplete="off">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="bmiDate">Date</label>
+                                <input type="date" id="bmiDate" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="bmiWeight">Weight (kg)</label>
+                                <input type="number" id="bmiWeight" placeholder="e.g. 70" min="20" max="300" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="bmiHeight">Height (cm)</label>
+                                <input type="number" id="bmiHeight" placeholder="e.g. 175" min="50" max="300" step="0.1" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="bmiSubmitBtn">
+                            <span class="btn-icon">⚖️</span> Calculate BMI
+                        </button>
+                    </form>
+                </div>
+                <div class="bmi-result-card" id="bmiResultCard">
+                    <div class="bmi-gauge">
+                        <div class="bmi-value-display" id="bmiValueDisplay">—</div>
+                        <div class="bmi-category" id="bmiCategory">Enter your data</div>
+                    </div>
+                    <div class="bmi-scale">
+                        <div class="bmi-range underweight">
+                            <span>Underweight</span><small>&lt;18.5</small>
+                        </div>
+                        <div class="bmi-range normal">
+                            <span>Normal</span><small>18.5–24.9</small>
+                        </div>
+                        <div class="bmi-range overweight">
+                            <span>Overweight</span><small>25–29.9</small>
+                        </div>
+                        <div class="bmi-range obese">
+                            <span>Obese</span><small>≥30</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="list-section">
+                <h2 class="section-title">BMI History</h2>
+                <div class="table-wrapper">
+                    <table class="data-table" id="bmiTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Weight (kg)</th>
+                                <th>Height (cm)</th>
+                                <th>BMI</th>
+                                <th>Category</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bmiTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PROGRESS REPORT ==================== -->
+        <section class="page" id="page-progress">
+            <div class="page-header">
+                <h1>Progress Report</h1>
+                <p class="page-subtitle">Visualize your fitness journey over time</p>
+            </div>
+            <div class="progress-charts-grid">
+                <div class="chart-card chart-large">
+                    <h3>Weight Progress</h3>
+                    <canvas id="progressWeightChart"></canvas>
+                </div>
+                <div class="chart-card chart-large">
+                    <h3>Daily Calorie Intake</h3>
+                    <canvas id="progressCalorieChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>BMI History</h3>
+                    <canvas id="progressBmiChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Macro Breakdown (Today)</h3>
+                    <canvas id="progressMacroChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
